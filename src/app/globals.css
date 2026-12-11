@@ -71,6 +71,9 @@ body > div {
 .glow-accent2 {
   box-shadow: 0 0 16px 0 color-mix(in srgb, var(--accent2) 55%, transparent);
 }
+.glow-cyan {
+  box-shadow: 0 0 16px 0 color-mix(in srgb, var(--cyan) 55%, transparent);
+}
 .text-glow-accent {
   text-shadow: 0 0 12px color-mix(in srgb, var(--accent) 65%, transparent);
 }

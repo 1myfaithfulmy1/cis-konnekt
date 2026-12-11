@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Music, MapPinned, Banknote } from "lucide-react";
 import { GENRE_OPTIONS } from "@/data/genres";
-import { DISTRICTS } from "@/data/districts";
 import { ru } from "@/content/ru";
 import { brand } from "@/config/brand";
 import { ClientOnly } from "@/components/ClientOnly";
@@ -11,6 +11,7 @@ import { EventCard } from "@/components/EventCard";
 import { LockedEventCard } from "@/components/LockedEventCard";
 import { EmptyState } from "@/components/EmptyState";
 import { SelectField } from "@/components/SelectField";
+import { DistrictMapPicker } from "@/components/DistrictMapPicker";
 import { DEFAULT_FILTERS, filterEvents, type DateTab, type PriceFilter } from "@/lib/filterEvents";
 import { useRemoteData } from "@/hooks/useRemoteData";
 import { useSession } from "@/hooks/useSession";
@@ -42,6 +43,7 @@ function FeedContent() {
   const [genre, setGenre] = useState<Genre | "all">(DEFAULT_FILTERS.genre);
   const [district, setDistrict] = useState<string>(DEFAULT_FILTERS.district);
   const [price, setPrice] = useState<PriceFilter>(DEFAULT_FILTERS.price);
+  const [districtMapOpen, setDistrictMapOpen] = useState(false);
 
   const visibleEvents = useMemo(
     () => filterEvents(events, { tab, genre, district, price }),
@@ -58,10 +60,6 @@ function FeedContent() {
   }
 
   const genreOptions = [{ value: "all", label: ru.feed.filters.genreAll }, ...GENRE_OPTIONS];
-  const districtOptions = [
-    { value: "all", label: ru.feed.filters.districtAll },
-    ...DISTRICTS.map((d) => ({ value: d, label: d })),
-  ];
   const priceOptions = [
     { value: "all", label: ru.feed.filters.priceAll },
     { value: "free", label: ru.feed.filters.priceFree },
@@ -79,7 +77,7 @@ function FeedContent() {
             <button
               key={t.value}
               onClick={() => setTab(t.value)}
-              className={`min-h-[40px] flex-1 rounded-xl text-xs font-medium transition-[background-color,box-shadow] duration-200 ${
+              className={`min-h-[44px] flex-1 rounded-xl text-[11px] font-semibold uppercase tracking-wide transition-[background-color,box-shadow] duration-200 ${
                 tab === t.value ? "glow-accent bg-accent text-accent-ink" : "bg-surface text-muted"
               }`}
             >
@@ -94,18 +92,22 @@ function FeedContent() {
             value={genre}
             onChange={(v) => setGenre(v as Genre | "all")}
             options={genreOptions}
+            icon={Music}
           />
-          <SelectField
-            ariaLabel={ru.feed.filters.districtAll}
-            value={district}
-            onChange={setDistrict}
-            options={districtOptions}
-          />
+          <button
+            type="button"
+            onClick={() => setDistrictMapOpen(true)}
+            className="flex min-h-[40px] flex-1 items-center gap-1.5 truncate rounded-xl border border-border bg-surface-2 px-3 text-xs text-foreground transition-colors duration-150 hover:border-accent/60"
+          >
+            <MapPinned size={14} className="shrink-0 text-muted" />
+            <span className="truncate">{district === "all" ? ru.feed.filters.districtAll : district}</span>
+          </button>
           <SelectField
             ariaLabel={ru.feed.filters.priceAll}
             value={price}
             onChange={(v) => setPrice(v as PriceFilter)}
             options={priceOptions}
+            icon={Banknote}
           />
         </div>
       </div>
@@ -125,6 +127,17 @@ function FeedContent() {
           )}
         </div>
       )}
+
+      {districtMapOpen ? (
+        <DistrictMapPicker
+          value={district}
+          onSelect={(d) => {
+            setDistrict(d);
+            setDistrictMapOpen(false);
+          }}
+          onClose={() => setDistrictMapOpen(false)}
+        />
+      ) : null}
     </div>
   );
 }
